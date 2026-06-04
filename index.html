@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grace AI — Your Faith-Based Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f0f7ff;
+    --bg2: #ffffff;
+    --bg3: #e8f4fd;
+    --teal: #2a9d8f;
+    --teal-light: #52b8ac;
+    --teal-glow: rgba(42,157,143,0.12);
+    --teal-border: rgba(42,157,143,0.25);
+    --gold: #e9a82e;
+    --gold-bg: #fdf6e3;
+    --gold-border: rgba(233,168,46,0.3);
+    --text: #1a3a4a;
+    --text-dim: #6b8fa0;
+    --white: #ffffff;
+    --green: #52b788;
+    --red: #e63946;
+    --serif: 'Lora', serif;
+    --sans: 'Nunito', sans-serif;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(144,224,239,0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(42,157,143,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.8) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 780px;
+    padding: 1.5rem 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .header { text-align: center; padding: 1rem 0 0.5rem; }
+  .grace-icon { width: 80px; height: 80px; margin: 0 auto 0.75rem; }
+  .grace-icon svg { filter: drop-shadow(0 6px 16px rgba(42,157,143,0.35)); }
+  h1 { font-family: var(--serif); font-size: 2rem; color: var(--teal); letter-spacing: 0.04em; font-style: italic; }
+  .tagline { font-size: 0.78rem; color: var(--text-dim); letter-spacing: 0.18em; text-transform: uppercase; margin-top: 0.3rem; }
+  .mood-bar {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.65rem 1.1rem; background: var(--white);
+    border: 1px solid var(--teal-border); border-radius: 50px;
+    box-shadow: 0 2px 12px rgba(42,157,143,0.08); font-size: 0.8rem;
+  }
+  .mood-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; transition: all 0.4s; }
+  .mood-dot.active { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .mood-dot.crisis { background: var(--red); box-shadow: 0 0 8px var(--red); animation: pulse-r 1s infinite; }
+  @keyframes pulse-r { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  #mood-text { color: var(--text); flex: 1; font-weight: 500; }
+  .mood-emoji { font-size: 1.1rem; }
+  .emotion-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+  .pill {
+    background: var(--white); border: 1.5px solid var(--teal-border);
+    color: var(--text-dim); font-family: var(--sans); font-size: 0.72rem;
+    font-weight: 500; padding: 0.35rem 0.9rem; border-radius: 20px;
+    cursor: pointer; transition: all 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .pill:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-glow); transform: translateY(-1px); box-shadow: 0 3px 8px rgba(42,157,143,0.15); }
+  .chat-window {
+    background: var(--white); border: 1px solid var(--teal-border);
+    border-radius: 20px; height: 400px; overflow-y: auto;
+    padding: 1.25rem; display: flex; flex-direction: column;
+    gap: 1rem; scroll-behavior: smooth; box-shadow: 0 4px 20px rgba(42,157,143,0.08);
+  }
+  .chat-window::-webkit-scrollbar { width: 4px; }
+  .chat-window::-webkit-scrollbar-thumb { background: var(--teal-border); border-radius: 2px; }
+  .message { display: flex; flex-direction: column; gap: 0.3rem; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .message.user { align-items: flex-end; }
+  .message.grace { align-items: flex-start; }
+  .msg-name { font-size: 0.62rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.12em; padding: 0 0.5rem; font-weight: 600; }
+  .msg-bubble { max-width: 80%; padding: 0.8rem 1.1rem; font-size: 0.9rem; line-height: 1.65; }
+  .message.user .msg-bubble { background: var(--teal); color: white; border-radius: 18px 18px 4px 18px; font-weight: 500; }
+  .message.grace .msg-bubble { background: var(--bg3); border: 1px solid var(--teal-border); color: var(--text); border-radius: 18px 18px 18px 4px; }
+  .verse-card { max-width: 80%; background: var(--gold-bg); border: 1px solid var(--gold-border); border-left: 3px solid var(--gold); border-radius: 12px; padding: 0.8rem 1.1rem; margin-top: 0.2rem; }
+  .verse-ref { font-family: var(--serif); font-size: 0.72rem; color: var(--gold); letter-spacing: 0.05em; margin-bottom: 0.3rem; font-weight: 600; }
+  .verse-text { font-family: var(--serif); font-size: 0.88rem; color: #6b4e0a; line-height: 1.65; font-style: italic; }
+  .crisis-card { max-width: 88%; background: #fff5f6; border: 1px solid rgba(230,57,70,0.25); border-left: 3px solid var(--red); border-radius: 12px; padding: 0.9rem 1.1rem; margin-top: 0.2rem; }
+  .crisis-title { font-size: 0.72rem; color: var(--red); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; font-weight: 700; }
+  .crisis-line { font-size: 0.82rem; color: var(--text); margin-bottom: 0.3rem; }
+  .crisis-line a { color: var(--teal); text-decoration: none; font-weight: 600; }
+  .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; text-align: center; }
+  .empty-state .big-icon { font-size: 2.8rem; opacity: 0.5; }
+  .empty-state p { font-family: var(--serif); font-size: 0.92rem; color: var(--text-dim); font-style: italic; line-height: 1.8; max-width: 280px; }
+  .thinking-dots { display: flex; gap: 5px; padding: 0.7rem 1rem; background: var(--bg3); border: 1px solid var(--teal-border); border-radius: 18px 18px 18px 4px; width: fit-content; }
+  .thinking-dots span { width: 7px; height: 7px; background: var(--teal-light); border-radius: 50%; animation: dot 1.2s ease-in-out infinite; }
+  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 0%,100%{opacity:0.2;transform:scale(0.7)} 50%{opacity:1;transform:scale(1)} }
+  .bottom-row { display: flex; align-items: center; gap: 0.6rem; }
+  .waveform { display: none; align-items: center; justify-content: center; gap: 3px; height: 28px; padding: 0 0.5rem; }
+  .waveform.visible { display: flex; }
+  .wave-bar { width: 3px; background: var(--red); border-radius: 2px; animation: wave 0.8s ease-in-out infinite; }
+  .wave-bar:nth-child(1){height:6px;animation-delay:0s}
+  .wave-bar:nth-child(2){height:14px;animation-delay:0.1s}
+  .wave-bar:nth-child(3){height:20px;animation-delay:0.2s}
+  .wave-bar:nth-child(4){height:16px;animation-delay:0.3s}
+  .wave-bar:nth-child(5){height:10px;animation-delay:0.4s}
+  .wave-bar:nth-child(6){height:16px;animation-delay:0.3s}
+  .wave-bar:nth-child(7){height:20px;animation-delay:0.2s}
+  @keyframes wave { 0%,100%{transform:scaleY(0.4);opacity:0.5} 50%{transform:scaleY(1);opacity:1} }
+  textarea {
+    flex: 1; background: var(--white); border: 1.5px solid var(--teal-border);
+    border-radius: 14px; color: var(--text); font-family: var(--sans);
+    font-size: 0.9rem; padding: 0.8rem 1rem; outline: none; resize: none;
+    height: 52px; max-height: 120px; transition: border-color 0.2s;
+    line-height: 1.5; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,157,143,0.1); }
+  textarea::placeholder { color: var(--text-dim); }
+  .icon-btn { width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+  .send-btn { background: var(--teal); color: white; box-shadow: 0 4px 12px rgba(42,157,143,0.3); }
+  .send-btn:hover { background: var(--teal-light); transform: scale(1.05); }
+  .send-btn:active { transform: scale(0.95); }
+  .mic-btn { background: var(--white); color: var(--teal); border: 1.5px solid var(--teal-border) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .mic-btn:hover { background: var(--teal-glow); }
+  .mic-btn.listening { background: #fff0f0; border-color: var(--red) !important; color: var(--red); animation: mic-pulse 1s ease-in-out infinite; }
+  @keyframes mic-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(230,57,70,0.3)} 50%{box-shadow:0 0 0 8px rgba(230,57,70,0)} }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .hold-hint { text-align: center; font-size: 0.68rem; color: var(--text-dim); letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="grace-icon">
+      <!-- Dove logo — symbol of peace, faith, and the Holy Spirit -->
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="38" fill="rgba(42,157,143,0.08)" stroke="rgba(42,157,143,0.2)" stroke-width="1.5"/>
+        <!-- Dove body -->
+        <ellipse cx="42" cy="40" rx="16" ry="10" fill="rgba(42,157,143,0.75)" transform="rotate(-15 42 40)"/>
+        <!-- Dove wing -->
+        <path d="M34 36 C28 28 18 30 20 38 C24 34 30 35 34 40" fill="rgba(42,157,143,0.9)"/>
+        <!-- Dove tail -->
+        <path d="M56 44 C60 40 62 46 58 50 C56 46 54 44 56 44Z" fill="rgba(42,157,143,0.7)"/>
+        <!-- Dove head -->
+        <circle cx="33" cy="36" r="5" fill="rgba(42,157,143,0.9)"/>
+        <!-- Eye -->
+        <circle cx="31" cy="35" r="1.2" fill="white"/>
+        <!-- Olive branch -->
+        <path d="M36 44 C40 48 44 46 48 50" stroke="rgba(82,183,136,0.9)" stroke-width="1.5" stroke-linecap="round"/>
+        <ellipse cx="41" cy="46" rx="3" ry="1.8" fill="rgba(82,183,136,0.8)" transform="rotate(-30 41 46)"/>
+        <ellipse cx="45" cy="48" rx="3" ry="1.8" fill="rgba(82,183,136,0.8)" transform="rotate(-20 45 48)"/>
+        <!-- Glow ring -->
+        <circle cx="40" cy="40" r="36" stroke="rgba(42,157,143,0.15)" stroke-width="1" stroke-dasharray="4 6"/>
+      </svg>
+    </div>
+    <h1>Grace</h1>
+    <p class="tagline">Your Faith-Based Companion</p>
+  </div>
+
+  <div class="mood-bar">
+    <div class="mood-dot" id="mood-dot"></div>
+    <span id="mood-text">Here for you, always. Share what's on your heart.</span>
+    <span class="mood-emoji" id="mood-emoji">🌿</span>
+  </div>
+
+  <div class="emotion-pills">
+    <button class="pill" onclick="quickSend('I am feeling so happy and blessed today')">😊 Happy</button>
+    <button class="pill" onclick="quickSend('I feel so sad and I dont know why')">😢 Sad</button>
+    <button class="pill" onclick="quickSend('I am feeling very anxious and worried')">😰 Anxious</button>
+    <button class="pill" onclick="quickSend('I feel so lonely and no one understands me')">🌧️ Lonely</button>
+    <button class="pill" onclick="quickSend('I feel completely hopeless and lost')">🕊️ Hopeless</button>
+    <button class="pill" onclick="quickSend('I am exhausted and so tired')">😴 Tired</button>
+    <button class="pill" onclick="quickSend('I feel so angry and frustrated')">🔥 Angry</button>
+    <button class="pill" onclick="quickSend('I am feeling grateful and thankful today')">🙏 Grateful</button>
+  </div>
+
+  <div class="chat-window" id="chat">
+    <div class="empty-state" id="empty-state">
+      <div class="big-icon">🕊️</div>
+      <p>Grace is here to listen.<br>Share how you're feeling — no judgment, just love and faith.</p>
+    </div>
+  </div>
+
+  <div class="bottom-row">
+    <div class="waveform" id="waveform">
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+    <textarea id="msg-input" placeholder="Share what's on your heart..."
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+      oninput="autoResize(this)"></textarea>
+    <button class="icon-btn mic-btn" id="mic-btn"
+      onmousedown="startHoldMic(event)" onmouseup="stopHoldMic()"
+      ontouchstart="startHoldMic(event)" ontouchend="stopHoldMic()"
+      title="Hold to speak, release to send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="2" width="6" height="12" rx="3"/>
+        <path d="M5 10a7 7 0 0 0 14 0"/>
+        <line x1="12" y1="22" x2="12" y2="17"/>
+        <line x1="8" y1="22" x2="16" y2="22"/>
+      </svg>
+    </button>
+    <button class="icon-btn send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+  <p class="hold-hint">Hold 🎤 to speak · Release to send</p>
+
+</div>
+
+<script>
+  const API = 'http://127.0.0.1:8001';
+  let recognition = null;
+  let currentEmotion = 'neutral';
+
+  const MOOD_CONFIG = {
+    happy:    { emoji:'😊', color:'#52b788', text:"You're feeling joyful — that's a blessing!" },
+    sad:      { emoji:'😢', color:'#5e8fb5', text:'Grace hears your sadness. You are not alone.' },
+    anxious:  { emoji:'😰', color:'#e9a82e', text:'Take a breath. Grace is right here with you.' },
+    angry:    { emoji:'🔥', color:'#e76f51', text:'Your feelings are valid. Grace is listening.' },
+    lonely:   { emoji:'🌧️', color:'#4a90d9', text:'You are never truly alone. God is with you.' },
+    hopeless: { emoji:'🕊️', color:'#7b9e87', text:'There is always hope. Grace believes in you.' },
+    tired:    { emoji:'😴', color:'#8a7aaa', text:'Rest in His peace. You are enough.' },
+    lost:     { emoji:'🌿', color:'#2a9d8f', text:'Grace will help you find your way.' },
+    grateful: { emoji:'🙏', color:'#e9a82e', text:'A grateful heart is a blessed heart.' },
+    crisis:   { emoji:'💙', color:'#e63946', text:'You matter deeply. Please reach out for help.' }
+  };
+
+  const VOICE_CONFIG = {
+    happy:    { rate: 1.08, pitch: 1.25 },
+    sad:      { rate: 0.80, pitch: 0.88 },
+    anxious:  { rate: 0.83, pitch: 0.95 },
+    angry:    { rate: 0.86, pitch: 0.92 },
+    lonely:   { rate: 0.81, pitch: 0.90 },
+    hopeless: { rate: 0.78, pitch: 0.85 },
+    tired:    { rate: 0.76, pitch: 0.88 },
+    lost:     { rate: 0.84, pitch: 0.93 },
+    grateful: { rate: 1.02, pitch: 1.12 },
+    crisis:   { rate: 0.80, pitch: 0.90 }
+  };
+
+  function setMood(emotion) {
+    const config = MOOD_CONFIG[emotion] || MOOD_CONFIG['sad'];
+    const dot = document.getElementById('mood-dot');
+    dot.className = emotion === 'crisis' ? 'mood-dot crisis' : 'mood-dot active';
+    dot.style.background = config.color;
+    dot.style.boxShadow = `0 0 8px ${config.color}`;
+    document.getElementById('mood-text').textContent = config.text;
+    document.getElementById('mood-emoji').textContent = config.emoji;
+    currentEmotion = emotion;
+  }
+
+  function addMessage(role, text) {
+    const chat = document.getElementById('chat');
+    const empty = document.getElementById('empty-state');
+    if (empty) empty.remove();
+    const div = document.createElement('div');
+    div.className = 'message ' + role;
+    div.innerHTML = `<span class="msg-name">${role === 'user' ? 'You' : 'Grace'}</span>
+      <div class="msg-bubble">${text}</div>`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function addVerse(verse) {
+    const chat = document.getElementById('chat');
+    const div = document.createElement('div');
+    div.className = 'message grace';
+    div.innerHTML = `<span class="msg-name">Scripture</span>
+      <div class="verse-card">
+        <div class="verse-ref">✝ ${verse.verse}</div>
+        <div class="verse-text">"${verse.text}"</div>
+      </div>`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function addCrisisCard(resources) {
+    const chat = document.getElementById('chat');
+    const div = document.createElement('div');
+    div.className = 'message grace';
+    div.innerHTML = `<span class="msg-name">Grace — You Are Not Alone</span>
+      <div class="crisis-card">
+        <div class="crisis-title">💙 Please reach out — help is available right now</div>
+        <div class="crisis-line">📞 iCall: <strong>${resources.iCall}</strong></div>
+        <div class="crisis-line">📞 Vandrevala Foundation: <strong>${resources.Vandrevala}</strong></div>
+        <div class="crisis-line">💬 Chat: <a href="${resources.iCall_chat}" target="_blank">icallhelpline.org</a></div>
+        <div class="crisis-line" style="margin-top:0.5rem;color:#6b8fa0;font-size:0.75rem;font-style:italic;">Free, confidential support available 24/7.</div>
+      </div>`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function addThinking() {
+    const chat = document.getElementById('chat');
+    const div = document.createElement('div');
+    div.className = 'message grace';
+    div.id = 'thinking';
+    div.innerHTML = `<span class="msg-name">Grace</span>
+      <div class="thinking-dots"><span></span><span></span><span></span></div>`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function removeThinking() {
+    const t = document.getElementById('thinking');
+    if (t) t.remove();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('msg-input');
+    const message = input.value.trim();
+    if (!message) return;
+    input.value = '';
+    input.style.height = '52px';
+    addMessage('user', message);
+    addThinking();
+    try {
+      const res = await fetch(`${API}/chat`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message})
+      });
+      const data = await res.json();
+      removeThinking();
+      setMood(data.emotion);
+      addMessage('grace', data.response);
+      addVerse(data.verse);
+      if (data.crisis) addCrisisCard(data.crisis_resources);
+      speak(data.response, data.emotion);
+    } catch(e) {
+      removeThinking();
+      addMessage('grace', "I'm having trouble connecting. Please make sure the server is running.");
+    }
+  }
+
+  function quickSend(text) {
+    document.getElementById('msg-input').value = text;
+    sendMessage();
+  }
+
+  function autoResize(el) {
+    el.style.height = '52px';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function speak(text, emotion) {
+    if (!window.speechSynthesis) return;
+    const config = VOICE_CONFIG[emotion] || { rate: 0.9, pitch: 1.0 };
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = config.rate;
+    utterance.pitch = config.pitch;
+    utterance.volume = 1;
+    const trySpeak = () => {
+      const voices = speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang === 'en-US' && v.name.toLowerCase().includes('female'))
+        || voices.find(v => v.lang === 'en-US')
+        || voices[0];
+      if (preferred) utterance.voice = preferred;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utterance);
+    };
+    if (speechSynthesis.getVoices().length === 0) {
+      speechSynthesis.onvoiceschanged = trySpeak;
+    } else {
+      trySpeak();
+    }
+  }
+
+  function startHoldMic(e) {
+    if (e) e.preventDefault();
+    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      addMessage('grace', 'Voice input not supported. Please use Chrome or Edge.');
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onstart = () => {
+      document.getElementById('mic-btn').classList.add('listening');
+      document.getElementById('waveform').classList.add('visible');
+    };
+    recognition.onresult = (e) => {
+      document.getElementById('msg-input').value = e.results[0][0].transcript;
+    };
+    recognition.onend = () => {
+      document.getElementById('mic-btn').classList.remove('listening');
+      document.getElementById('waveform').classList.remove('visible');
+    };
+    recognition.onerror = () => {
+      document.getElementById('mic-btn').classList.remove('listening');
+      document.getElementById('waveform').classList.remove('visible');
+    };
+    recognition.start();
+  }
+
+  function stopHoldMic() {
+    if (recognition) {
+      recognition.stop();
+      setTimeout(() => {
+        const msg = document.getElementById('msg-input').value.trim();
+        if (msg) sendMessage();
+      }, 600);
+    }
+  }
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.addEventListener('click', function greet() {
+        speak('Hello, I am Grace. I am here for you. Please share what is on your heart.', 'sad');
+      }, {once: true});
+    }, 600);
+  });
+</script>
+</body>
+</html>
