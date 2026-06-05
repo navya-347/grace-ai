@@ -3,10 +3,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from emotions import detect_emotion, generate_response
 from bible import get_verse, is_crisis
+from auth import router as auth_router
 import os, subprocess, sys, threading, time, webbrowser
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+# Include auth routes
+app.include_router(auth_router, prefix="/auth")
 
 class MessageRequest(BaseModel):
     message: str
@@ -15,7 +19,6 @@ class MessageRequest(BaseModel):
 async def chat(req: MessageRequest):
     text = req.message.strip()
     
-    # Check for crisis first
     if is_crisis(text):
         verse = get_verse("crisis")
         return {
@@ -30,13 +33,8 @@ async def chat(req: MessageRequest):
             }
         }
     
-    # Detect emotion
     emotion = detect_emotion(text)
-    
-    # Generate response
     response = generate_response(text, emotion)
-    
-    # Get Bible verse
     verse = get_verse(emotion)
     
     return {
@@ -55,7 +53,7 @@ if __name__ == "__main__":
     
     def open_browser():
         time.sleep(2)
-        webbrowser.open("http://localhost:3001")
+        webbrowser.open("http://localhost:3001/login.html")
     
     threading.Thread(target=run_http_server).start()
     threading.Thread(target=open_browser).start()
