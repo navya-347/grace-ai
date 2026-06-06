@@ -8,110 +8,45 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #f0f7ff;
-    --teal: #2a9d8f;
-    --teal-light: #52b8ac;
-    --teal-glow: rgba(42,157,143,0.12);
-    --teal-border: rgba(42,157,143,0.25);
-    --gold: #e9a82e;
-    --text: #1a3a4a;
-    --text-dim: #6b8fa0;
-    --white: #ffffff;
-    --red: #e63946;
-    --serif: 'Lora', serif;
-    --sans: 'Nunito', sans-serif;
+    --bg: #f0f7ff; --teal: #2a9d8f; --teal-light: #52b8ac;
+    --teal-glow: rgba(42,157,143,0.12); --teal-border: rgba(42,157,143,0.25);
+    --gold: #e9a82e; --text: #1a3a4a; --text-dim: #6b8fa0;
+    --white: #ffffff; --red: #e63946;
+    --serif: 'Lora', serif; --sans: 'Nunito', sans-serif;
   }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow-x: hidden;
-  }
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background:
-      radial-gradient(ellipse at 20% 20%, rgba(144,224,239,0.3) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 80%, rgba(42,157,143,0.15) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 0;
-  }
-  .card {
-    position: relative;
-    z-index: 1;
-    background: var(--white);
-    border: 1px solid var(--teal-border);
-    border-radius: 24px;
-    padding: 2.5rem 2rem;
-    width: 100%;
-    max-width: 420px;
-    box-shadow: 0 8px 32px rgba(42,157,143,0.12);
-  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at 20% 20%, rgba(144,224,239,0.3) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(42,157,143,0.15) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+  .card { position: relative; z-index: 1; background: var(--white); border: 1px solid var(--teal-border); border-radius: 24px; padding: 2.5rem 2rem; width: 100%; max-width: 420px; box-shadow: 0 8px 32px rgba(42,157,143,0.12); }
   .logo { text-align: center; margin-bottom: 1.75rem; }
-  .logo svg { filter: drop-shadow(0 4px 12px rgba(42,157,143,0.3)); }
   .logo h1 { font-family: var(--serif); font-size: 1.8rem; color: var(--teal); font-style: italic; margin-top: 0.5rem; }
   .logo p { font-size: 0.75rem; color: var(--text-dim); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 0.2rem; }
-  .tabs { display: flex; gap: 0; margin-bottom: 1.5rem; background: #f0f7ff; border-radius: 10px; padding: 4px; }
-  .tab {
-    flex: 1; padding: 0.5rem; text-align: center; cursor: pointer;
-    border-radius: 8px; font-size: 0.85rem; font-weight: 600;
-    color: var(--text-dim); transition: all 0.2s; border: none; background: transparent;
-  }
+  .tabs { display: flex; margin-bottom: 1.5rem; background: #f0f7ff; border-radius: 10px; padding: 4px; }
+  .tab { flex: 1; padding: 0.5rem; text-align: center; cursor: pointer; border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text-dim); transition: all 0.2s; border: none; background: transparent; }
   .tab.active { background: var(--white); color: var(--teal); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
   .form-group { margin-bottom: 1rem; }
   label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
-  input {
-    width: 100%; background: #f8fbff; border: 1.5px solid var(--teal-border);
-    border-radius: 10px; color: var(--text); font-family: var(--sans);
-    font-size: 0.9rem; padding: 0.7rem 1rem; outline: none; transition: border-color 0.2s;
-  }
+  input { width: 100%; background: #f8fbff; border: 1.5px solid var(--teal-border); border-radius: 10px; color: var(--text); font-family: var(--sans); font-size: 0.9rem; padding: 0.7rem 1rem; outline: none; transition: border-color 0.2s; }
   input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,157,143,0.1); }
   input::placeholder { color: var(--text-dim); }
-  .submit-btn {
-    width: 100%; background: var(--teal); color: white; border: none;
-    border-radius: 10px; padding: 0.85rem; font-family: var(--sans);
-    font-size: 0.95rem; font-weight: 600; cursor: pointer;
-    transition: all 0.2s; margin-top: 0.5rem;
-    box-shadow: 0 4px 12px rgba(42,157,143,0.3);
-  }
+  .submit-btn { width: 100%; background: var(--teal); color: white; border: none; border-radius: 10px; padding: 0.85rem; font-family: var(--sans); font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 0.5rem; box-shadow: 0 4px 12px rgba(42,157,143,0.3); }
   .submit-btn:hover { background: var(--teal-light); transform: translateY(-1px); }
-  .submit-btn:active { transform: translateY(0); }
   .error { color: var(--red); font-size: 0.8rem; margin-top: 0.75rem; text-align: center; display: none; }
   .divider { text-align: center; margin: 1rem 0; font-size: 0.75rem; color: var(--text-dim); }
-  .guest-btn {
-    width: 100%; background: transparent; color: var(--teal);
-    border: 1.5px solid var(--teal-border); border-radius: 10px;
-    padding: 0.75rem; font-family: var(--sans); font-size: 0.88rem;
-    font-weight: 600; cursor: pointer; transition: all 0.2s;
-  }
+  .guest-btn { width: 100%; background: transparent; color: var(--teal); border: 1.5px solid var(--teal-border); border-radius: 10px; padding: 0.75rem; font-family: var(--sans); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
   .guest-btn:hover { background: var(--teal-glow); }
-  .verse {
-    margin-top: 1.5rem; padding: 0.9rem 1rem;
-    background: #fdf6e3; border-left: 3px solid var(--gold);
-    border-radius: 8px; font-family: var(--serif);
-    font-size: 0.8rem; color: #6b4e0a; font-style: italic; line-height: 1.6;
-  }
+  .verse { margin-top: 1.5rem; padding: 0.9rem 1rem; background: #fdf6e3; border-left: 3px solid var(--gold); border-radius: 8px; font-family: var(--serif); font-size: 0.8rem; color: #6b4e0a; font-style: italic; line-height: 1.6; }
   .verse-ref { font-size: 0.7rem; color: var(--gold); font-weight: 600; margin-bottom: 0.2rem; font-style: normal; }
 </style>
 </head>
 <body>
 <div class="card">
   <div class="logo">
-    <svg width="60" height="60" viewBox="0 0 80 80" fill="none">
-      <circle cx="40" cy="40" r="38" fill="rgba(42,157,143,0.08)" stroke="rgba(42,157,143,0.2)" stroke-width="1.5"/>
-      <ellipse cx="42" cy="40" rx="16" ry="10" fill="rgba(42,157,143,0.75)" transform="rotate(-15 42 40)"/>
-      <path d="M34 36 C28 28 18 30 20 38 C24 34 30 35 34 40" fill="rgba(42,157,143,0.9)"/>
-      <path d="M56 44 C60 40 62 46 58 50 C56 46 54 44 56 44Z" fill="rgba(42,157,143,0.7)"/>
-      <circle cx="33" cy="36" r="5" fill="rgba(42,157,143,0.9)"/>
-      <circle cx="31" cy="35" r="1.2" fill="white"/>
-      <path d="M36 44 C40 48 44 46 48 50" stroke="rgba(82,183,136,0.9)" stroke-width="1.5" stroke-linecap="round"/>
-      <ellipse cx="41" cy="46" rx="3" ry="1.8" fill="rgba(82,183,136,0.8)" transform="rotate(-30 41 46)"/>
-      <ellipse cx="45" cy="48" rx="3" ry="1.8" fill="rgba(82,183,136,0.8)" transform="rotate(-20 45 48)"/>
+    <svg width="64" height="64" viewBox="0 0 80 80" fill="none">
+      <circle cx="40" cy="40" r="38" fill="rgba(42,157,143,0.1)" stroke="rgba(42,157,143,0.3)" stroke-width="1.5"/>
+      <circle cx="40" cy="40" r="30" fill="rgba(42,157,143,0.06)" stroke="rgba(42,157,143,0.15)" stroke-width="1" stroke-dasharray="4 5"/>
+      <text x="40" y="53" text-anchor="middle" font-family="Lora,serif" font-size="38" font-style="italic" font-weight="600" fill="#2a9d8f">G</text>
+      <circle cx="59" cy="23" r="5" fill="rgba(233,168,46,0.9)"/>
+      <circle cx="59" cy="23" r="2" fill="white"/>
     </svg>
     <h1>Grace</h1>
     <p>Your Faith-Based Companion</p>
@@ -122,7 +57,6 @@
     <button class="tab" id="signup-tab" onclick="switchTab('signup')">Create Account</button>
   </div>
 
-  <!-- LOGIN FORM -->
   <div id="login-form">
     <div class="form-group">
       <label>Email</label>
@@ -136,7 +70,6 @@
     <div class="error" id="login-error"></div>
   </div>
 
-  <!-- SIGNUP FORM -->
   <div id="signup-form" style="display:none;">
     <div class="form-group">
       <label>Your Name</label>
@@ -166,6 +99,10 @@
 <script>
   const API = 'http://127.0.0.1:8001';
 
+  if (localStorage.getItem('grace_token') || localStorage.getItem('grace_guest')) {
+    window.location.replace('index.html');
+  }
+
   function switchTab(tab) {
     document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
     document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
@@ -176,66 +113,49 @@
   async function doLogin() {
     const email = document.getElementById('login-email').value.trim();
     const password = document.getElementById('login-password').value;
-    const errEl = document.getElementById('login-error');
-    errEl.style.display = 'none';
-
     if (!email || !password) { showError('login-error', 'Please fill in all fields.'); return; }
-
     try {
       const res = await fetch(`${API}/auth/login`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({email, password})
       });
       const data = await res.json();
       if (!res.ok) { showError('login-error', data.detail || 'Login failed.'); return; }
       localStorage.setItem('grace_token', data.token);
       localStorage.setItem('grace_name', data.name);
-      window.location.href = 'index.html';
-    } catch(e) {
-      showError('login-error', 'Cannot connect to server.');
-    }
+      window.location.replace('index.html');
+    } catch(e) { showError('login-error', 'Cannot connect to server.'); }
   }
 
   async function doSignup() {
     const name = document.getElementById('signup-name').value.trim();
     const email = document.getElementById('signup-email').value.trim();
     const password = document.getElementById('signup-password').value;
-
     if (!name || !email || !password) { showError('signup-error', 'Please fill in all fields.'); return; }
     if (password.length < 6) { showError('signup-error', 'Password must be at least 6 characters.'); return; }
-
     try {
       const res = await fetch(`${API}/auth/signup`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({name, email, password})
       });
       const data = await res.json();
       if (!res.ok) { showError('signup-error', data.detail || 'Signup failed.'); return; }
       localStorage.setItem('grace_token', data.token);
       localStorage.setItem('grace_name', data.name);
-      window.location.href = 'index.html';
-    } catch(e) {
-      showError('signup-error', 'Cannot connect to server.');
-    }
+      window.location.replace('index.html');
+    } catch(e) { showError('signup-error', 'Cannot connect to server.'); }
   }
 
   function enterAsGuest() {
     localStorage.setItem('grace_name', 'Friend');
     localStorage.setItem('grace_guest', 'true');
-    window.location.href = 'index.html';
+    window.location.replace('index.html');
   }
 
   function showError(id, msg) {
     const el = document.getElementById(id);
     el.textContent = msg;
     el.style.display = 'block';
-  }
-
-  // If already logged in, go straight to chat
-  if (localStorage.getItem('grace_token') || localStorage.getItem('grace_guest')) {
-    window.location.href = 'index.html';
   }
 </script>
 </body>
