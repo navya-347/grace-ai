@@ -1,25 +1,24 @@
 # Grace AI — Your Faith-Based Emotional Companion
 
-An emotion-aware AI chatbot that detects your mood and responds with matching energy, Bible-based encouragement, and compassionate support.
+> *"Come to me, all you who are weary and burdened, and I will give you rest."* — Matthew 11:28
+
+Grace AI is an emotion-aware faith-based companion that listens, understands your feelings, responds with matching energy, and offers Bible-based encouragement.
 
 ## Features
-- 🎭 Emotion detection — understands how you feel
-- 💬 Tone-matched responses — joyful when happy, gentle when sad
-- ✝️ Bible scripture — relevant verse for every emotion
-- 🎤 Hold-to-speak voice input — like WhatsApp
-- 🔊 Emotion-based voice output
-- 💙 Crisis support — hotlines shown when needed
-- 🕊️ Peaceful soft blue UI
+- 🎭 **Emotion Detection** — understands how you feel from your words
+- 💬 **Tone-Matched Responses** — joyful when happy, gentle when sad, calm when anxious
+- ✝️ **Bible Scripture** — relevant verse for every emotion
+- 📔 **Personal Journal** — write, save, search, filter and export your entries
+- 🔥 **Streak Tracker** — tracks your journaling consistency
+- 🔐 **Secure Login** — MongoDB Atlas + JWT authentication
+- 🎤 **Hold-to-Speak** — voice input like WhatsApp
+- 🔊 **Voice Output** — Grace speaks back with emotion-matched tone
+- 💙 **Crisis Support** — helplines shown immediately when needed
+- 🕊️ **Peaceful UI** — soft blue, calm, faith-inspired design
 
 ## Tech Stack
-Python · FastAPI · Groq LLaMA 3.3 · HTML · CSS · JavaScript
+`Python` `FastAPI` `MongoDB Atlas` `JWT` `Groq LLaMA 3.3` `HTML` `CSS` `JavaScript`
 
-## How to Run
+## How to Run Locally
 1. Clone the repo
-2. `pip install fastapi uvicorn groq python-dotenv`
-3. Create `.env` file: `GROQ_API_KEY=your_key_here`
-4. Run: `python main.py`
-5. Browser opens at `http://localhost:3001`
-
-## Emotions Supported
-Happy · Sad · Anxious · Angry · Lonely · Hopeless · Tired · Lost · Grateful · Crisis
+2. Install dependencies:
