@@ -24,7 +24,7 @@ Respond with only the single emotion word, nothing else.
     valid = ["happy", "sad", "anxious", "angry", "lonely", "hopeless", "tired", "lost", "grateful", "crisis"]
     return emotion if emotion in valid else "sad"
 
-def generate_response(text: str, emotion: str) -> str:
+def generate_response(text: str, emotion: str, grace_title: str = "my child") -> str:
     tone_map = {
         "happy": "joyful, warm, and celebratory",
         "sad": "gentle, warm, and deeply compassionate",
@@ -37,12 +37,13 @@ def generate_response(text: str, emotion: str) -> str:
         "grateful": "joyful and celebratory",
         "crisis": "deeply caring, urgent, and safe"
     }
-    
+
     tone = tone_map.get(emotion, "warm and compassionate")
-    
+
     prompt = f"""
-You are Grace, a warm and faith-based emotional companion. 
+You are Grace, a warm and faith-based emotional companion.
 The user is feeling {emotion}. Respond in a {tone} tone.
+Address the user as "{grace_title}" naturally within your response — not at the start of every sentence, but warmly where it fits.
 Keep your response to 2-3 sentences maximum.
 Be human, genuine, and caring. Do not be robotic or formal.
 Do not mention that you are an AI.

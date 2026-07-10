@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grace AI — My Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f0f7ff; --bg2: #ffffff; --bg3: #e8f4fd;
+    --teal: #2a9d8f; --teal-light: #52b8ac;
+    --teal-glow: rgba(42,157,143,0.12); --teal-border: rgba(42,157,143,0.25);
+    --gold: #e9a82e; --gold-bg: #fdf6e3; --gold-border: rgba(233,168,46,0.3);
+    --text: #1a3a4a; --text-dim: #6b8fa0; --white: #ffffff;
+    --green: #52b788; --red: #e63946;
+    --serif: 'Lora', serif; --sans: 'Nunito', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at 20% 20%, rgba(144,224,239,0.25) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(42,157,143,0.12) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+  .container { position: relative; z-index: 1; width: 100%; max-width: 780px; padding: 1.5rem 1.5rem 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+
+  /* HEADER */
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; flex-wrap: wrap; gap: 0.5rem; }
+  .header-left { display: flex; align-items: center; gap: 0.75rem; }
+  .back-btn { background: transparent; border: 1px solid var(--teal-border); color: var(--teal); font-family: var(--sans); font-size: 0.78rem; font-weight: 600; padding: 0.4rem 1rem; border-radius: 20px; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .back-btn:hover { background: var(--teal-glow); }
+  .page-title { font-family: var(--serif); font-size: 1.5rem; color: var(--teal); font-style: italic; }
+  .page-subtitle { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.15em; text-transform: uppercase; }
+  .header-right { display: flex; align-items: center; gap: 0.5rem; }
+  .export-btn { background: transparent; border: 1px solid var(--gold-border); color: var(--gold); font-family: var(--sans); font-size: 0.72rem; font-weight: 600; padding: 0.35rem 0.9rem; border-radius: 20px; cursor: pointer; transition: all 0.2s; }
+  .export-btn:hover { background: var(--gold-bg); }
+  .user-info { font-size: 0.72rem; color: var(--text-dim); }
+
+  /* STREAK */
+  .streak-bar { background: var(--white); border: 1px solid var(--teal-border); border-radius: 50px; padding: 0.6rem 1.1rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 12px rgba(42,157,143,0.08); flex-wrap: wrap; }
+  .streak-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; }
+  .streak-value { font-weight: 700; color: var(--teal); }
+  .streak-label { color: var(--text-dim); }
+
+  /* WRITE SECTION */
+  .write-section { background: var(--white); border: 1px solid var(--teal-border); border-radius: 20px; padding: 1.25rem; box-shadow: 0 4px 20px rgba(42,157,143,0.08); }
+  .section-label { font-size: 0.72rem; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 0.75rem; }
+  textarea { width: 100%; background: var(--bg3); border: 1.5px solid var(--teal-border); border-radius: 12px; color: var(--text); font-family: var(--serif); font-size: 0.95rem; padding: 1rem; outline: none; resize: none; height: 120px; transition: border-color 0.2s; line-height: 1.7; }
+  textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,157,143,0.1); }
+  textarea::placeholder { color: var(--text-dim); font-style: italic; }
+  .write-actions { display: flex; gap: 0.75rem; margin-top: 0.75rem; justify-content: flex-end; }
+  .save-btn { background: var(--teal); color: white; border: none; border-radius: 10px; padding: 0.6rem 1.5rem; font-family: var(--sans); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(42,157,143,0.3); }
+  .save-btn:hover { background: var(--teal-light); transform: translateY(-1px); }
+  .save-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .clear-btn { background: transparent; color: var(--text-dim); border: 1px solid var(--teal-border); border-radius: 10px; padding: 0.6rem 1rem; font-family: var(--sans); font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+  .clear-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* GRACE RESPONSE */
+  .grace-response { display: none; background: var(--bg3); border: 1px solid var(--teal-border); border-radius: 12px; padding: 1rem; margin-top: 0.75rem; }
+  .grace-response.visible { display: block; animation: fadeUp 0.3s ease; }
+  .response-label { font-size: 0.65rem; color: var(--teal); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; margin-bottom: 0.4rem; }
+  .response-text { font-size: 0.9rem; color: var(--text); line-height: 1.65; }
+  .verse-mini { margin-top: 0.75rem; padding: 0.6rem 0.9rem; background: var(--gold-bg); border-left: 3px solid var(--gold); border-radius: 8px; }
+  .verse-mini-ref { font-size: 0.68rem; color: var(--gold); font-weight: 600; margin-bottom: 0.2rem; }
+  .verse-mini-text { font-family: var(--serif); font-size: 0.82rem; color: #6b4e0a; font-style: italic; line-height: 1.5; }
+
+  /* FILTER & SEARCH */
+  .filter-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .search-input { flex: 1; min-width: 160px; background: var(--white); border: 1.5px solid var(--teal-border); border-radius: 10px; color: var(--text); font-family: var(--sans); font-size: 0.82rem; padding: 0.5rem 0.9rem; outline: none; transition: border-color 0.2s; }
+  .search-input:focus { border-color: var(--teal); }
+  .search-input::placeholder { color: var(--text-dim); }
+  .filter-btn { background: var(--white); border: 1.5px solid var(--teal-border); color: var(--text-dim); font-family: var(--sans); font-size: 0.72rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; transition: all 0.2s; }
+  .filter-btn:hover, .filter-btn.active { border-color: var(--teal); color: var(--teal); background: var(--teal-glow); }
+
+  /* ENTRIES */
+  .entries-header { display: flex; align-items: center; justify-content: space-between; }
+  .entries-title { font-size: 0.72rem; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.12em; }
+  .refresh-btn { background: transparent; border: none; color: var(--text-dim); font-size: 0.75rem; cursor: pointer; font-family: var(--sans); padding: 0; }
+  .refresh-btn:hover { color: var(--teal); }
+
+  .entry-card { background: var(--white); border: 1px solid var(--teal-border); border-radius: 16px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; box-shadow: 0 2px 8px rgba(42,157,143,0.06); animation: fadeUp 0.3s ease; }
+  .entry-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+  .entry-meta-left { display: flex; align-items: center; gap: 0.5rem; }
+  .entry-date { font-size: 0.68rem; color: var(--text-dim); }
+  .emotion-badge { font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .delete-btn { background: transparent; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.85rem; padding: 0.2rem 0.4rem; border-radius: 6px; transition: all 0.2s; }
+  .delete-btn:hover { color: var(--red); background: rgba(230,57,70,0.08); }
+  .entry-text { font-family: var(--serif); font-size: 0.88rem; color: var(--text); line-height: 1.6; margin-bottom: 0.6rem; border-left: 3px solid var(--teal-border); padding-left: 0.75rem; font-style: italic; }
+  .entry-response { font-size: 0.82rem; color: var(--text-dim); line-height: 1.55; margin-bottom: 0.5rem; }
+  .entry-verse { font-family: var(--serif); font-size: 0.78rem; color: #8b6914; font-style: italic; background: var(--gold-bg); padding: 0.4rem 0.75rem; border-radius: 6px; border-left: 2px solid var(--gold); }
+
+  .empty-entries { text-align: center; padding: 2rem; font-family: var(--serif); font-size: 0.9rem; color: var(--text-dim); font-style: italic; }
+  .loading { text-align: center; padding: 1.5rem; color: var(--text-dim); font-size: 0.85rem; }
+  .no-results { text-align: center; padding: 1.5rem; color: var(--text-dim); font-size: 0.85rem; font-style: italic; }
+
+  /* CONFIRM DELETE MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.visible { display: flex; }
+  .modal { background: var(--white); border-radius: 16px; padding: 1.5rem; max-width: 320px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.15); text-align: center; }
+  .modal h3 { font-family: var(--serif); color: var(--text); margin-bottom: 0.5rem; }
+  .modal p { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 1.25rem; }
+  .modal-actions { display: flex; gap: 0.75rem; justify-content: center; }
+  .modal-cancel { background: transparent; border: 1px solid var(--teal-border); color: var(--text-dim); font-family: var(--sans); font-size: 0.85rem; padding: 0.5rem 1.2rem; border-radius: 10px; cursor: pointer; }
+  .modal-delete { background: var(--red); color: white; border: none; font-family: var(--sans); font-size: 0.85rem; padding: 0.5rem 1.2rem; border-radius: 10px; cursor: pointer; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-left">
+      <a class="back-btn" href="index.html">← Back to Grace</a>
+      <div>
+        <div class="page-title">My Journal</div>
+        <div class="page-subtitle">Your private space with Grace</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="export-btn" onclick="exportPDF()">⬇ Export PDF</button>
+      <div class="user-info" id="user-info"></div>
+    </div>
+  </div>
+
+  <!-- STREAK BAR -->
+  <div class="streak-bar">
+    <div class="streak-item">🔥 <span class="streak-value" id="streak-count">0</span> <span class="streak-label">day streak</span></div>
+    <div class="streak-item">📝 <span class="streak-value" id="total-entries">0</span> <span class="streak-label">total entries</span></div>
+    <div class="streak-item">💙 <span class="streak-value" id="top-emotion">—</span> <span class="streak-label">most felt</span></div>
+  </div>
+
+  <!-- WRITE -->
+  <div class="write-section">
+    <div class="section-label">✍️ Write Today's Entry</div>
+    <textarea id="journal-input" placeholder="Dear Grace, today I feel..."></textarea>
+    <div class="write-actions">
+      <button class="clear-btn" onclick="clearEntry()">Clear</button>
+      <button class="save-btn" id="save-btn" onclick="saveEntry()">Save & Get Response 🕊️</button>
+    </div>
+    <div class="grace-response" id="grace-response">
+      <div class="response-label">Grace says</div>
+      <div class="response-text" id="response-text"></div>
+      <div class="verse-mini">
+        <div class="verse-mini-ref" id="verse-ref"></div>
+        <div class="verse-mini-text" id="verse-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER & SEARCH -->
+  <div class="filter-row">
+    <input class="search-input" id="search-input" placeholder="🔍 Search entries..." oninput="filterEntries()" />
+    <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">All</button>
+    <button class="filter-btn" id="filter-happy" onclick="setFilter('happy')">😊 Happy</button>
+    <button class="filter-btn" id="filter-sad" onclick="setFilter('sad')">😢 Sad</button>
+    <button class="filter-btn" id="filter-anxious" onclick="setFilter('anxious')">😰 Anxious</button>
+    <button class="filter-btn" id="filter-grateful" onclick="setFilter('grateful')">🙏 Grateful</button>
+  </div>
+
+  <!-- ENTRIES -->
+  <div>
+    <div class="entries-header">
+      <div class="entries-title">📖 Past Entries</div>
+      <button class="refresh-btn" onclick="loadEntries()">↻ Refresh</button>
+    </div>
+    <div id="entries-list" style="margin-top:0.75rem;">
+      <div class="loading">Loading your journal...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <h3>Delete Entry?</h3>
+    <p>This entry will be permanently deleted. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+      <button class="modal-delete" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  const API = 'http://127.0.0.1:8001';
+  const token = localStorage.getItem('grace_token');
+  const name = localStorage.getItem('grace_name');
+
+  if (!token) window.location.replace('login.html');
+
+  document.getElementById('user-info').textContent = name ? `${name}'s Journal` : 'My Journal';
+
+  let allEntries = [];
+  let currentFilter = 'all';
+  let entryToDelete = null;
+
+  const EMOTION_COLORS = {
+    happy:'#52b788', sad:'#5e8fb5', anxious:'#e9a82e', angry:'#e76f51',
+    lonely:'#4a90d9', hopeless:'#7b9e87', tired:'#8a7aaa', lost:'#2a9d8f',
+    grateful:'#e9a82e', crisis:'#e63946'
+  };
+
+  const EMOTION_EMOJIS = {
+    happy:'😊', sad:'😢', anxious:'😰', angry:'🔥',
+    lonely:'🌧️', hopeless:'🕊️', tired:'😴', lost:'🌿',
+    grateful:'🙏', crisis:'💙'
+  };
+
+  async function saveEntry() {
+    const text = document.getElementById('journal-input').value.trim();
+    if (!text) return;
+    const btn = document.getElementById('save-btn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    try {
+      const res = await fetch(`${API}/journal/save`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`},
+        body: JSON.stringify({message: text})
+      });
+      const data = await res.json();
+      document.getElementById('response-text').textContent = data.response;
+      document.getElementById('verse-ref').textContent = `✝ ${data.verse.verse}`;
+      document.getElementById('verse-text').textContent = `"${data.verse.text}"`;
+      document.getElementById('grace-response').classList.add('visible');
+      btn.textContent = 'Saved ✓';
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'Save & Get Response 🕊️'; }, 2000);
+      loadEntries();
+    } catch(e) {
+      btn.disabled = false;
+      btn.textContent = 'Save & Get Response 🕊️';
+    }
+  }
+
+  function clearEntry() {
+    document.getElementById('journal-input').value = '';
+    document.getElementById('grace-response').classList.remove('visible');
+  }
+
+  async function loadEntries() {
+    const list = document.getElementById('entries-list');
+    list.innerHTML = '<div class="loading">Loading...</div>';
+    try {
+      const res = await fetch(`${API}/journal/entries`, {
+        headers: {'Authorization': `Bearer ${token}`}
+      });
+      const data = await res.json();
+      allEntries = data.entries || [];
+      updateStats();
+      renderEntries();
+    } catch(e) {
+      list.innerHTML = '<div class="empty-entries">Could not load entries.</div>';
+    }
+  }
+
+  function updateStats() {
+    document.getElementById('total-entries').textContent = allEntries.length;
+    // streak calculation
+    const dates = [...new Set(allEntries.map(e => e.created_at.split(',')[0]))];
+    let streak = 0;
+    const today = new Date();
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const ds = d.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+      if (dates.some(date => date.trim() === ds)) streak++;
+      else if (i > 0) break;
+    }
+    document.getElementById('streak-count').textContent = streak;
+    // top emotion
+    if (allEntries.length > 0) {
+      const counts = {};
+      allEntries.forEach(e => { counts[e.emotion] = (counts[e.emotion] || 0) + 1; });
+      const top = Object.entries(counts).sort((a,b) => b[1]-a[1])[0];
+      document.getElementById('top-emotion').textContent = `${EMOTION_EMOJIS[top[0]] || ''} ${top[0]}`;
+    }
+  }
+
+  function setFilter(emotion) {
+    currentFilter = emotion;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`filter-${emotion}`) && document.getElementById(`filter-${emotion}`).classList.add('active');
+    renderEntries();
+  }
+
+  function filterEntries() { renderEntries(); }
+
+  function renderEntries() {
+    const list = document.getElementById('entries-list');
+    const search = document.getElementById('search-input').value.toLowerCase();
+    let filtered = allEntries;
+    if (currentFilter !== 'all') filtered = filtered.filter(e => e.emotion === currentFilter);
+    if (search) filtered = filtered.filter(e => e.text.toLowerCase().includes(search) || e.grace_response.toLowerCase().includes(search));
+    if (filtered.length === 0) {
+      list.innerHTML = allEntries.length === 0
+        ? '<div class="empty-entries">Your journal is empty.<br>Write your first entry above 🕊️</div>'
+        : '<div class="no-results">No entries match your search or filter.</div>';
+      return;
+    }
+    list.innerHTML = '';
+    filtered.forEach((entry, idx) => {
+      const color = EMOTION_COLORS[entry.emotion] || '#2a9d8f';
+      const emoji = EMOTION_EMOJIS[entry.emotion] || '🌿';
+      const div = document.createElement('div');
+      div.className = 'entry-card';
+      div.dataset.idx = allEntries.indexOf(entry);
+      div.innerHTML = `
+        <div class="entry-meta">
+          <div class="entry-meta-left">
+            <span class="entry-date">${entry.created_at}</span>
+            <span class="emotion-badge" style="background:${color}22;color:${color};">${emoji} ${entry.emotion}</span>
+          </div>
+          <button class="delete-btn" onclick="openDeleteModal(${allEntries.indexOf(entry)})" title="Delete entry">🗑</button>
+        </div>
+        <div class="entry-text">${entry.text}</div>
+        <div class="entry-response">${entry.grace_response}</div>
+        <div class="entry-verse">✝ ${entry.verse.verse} — "${entry.verse.text}"</div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function openDeleteModal(idx) {
+    entryToDelete = idx;
+    document.getElementById('delete-modal').classList.add('visible');
+  }
+
+  function closeDeleteModal() {
+    entryToDelete = null;
+    document.getElementById('delete-modal').classList.remove('visible');
+  }
+
+  async function confirmDelete() {
+    if (entryToDelete === null) return;
+    const entry = allEntries[entryToDelete];
+    closeDeleteModal();
+    try {
+      await fetch(`${API}/journal/delete`, {
+        method: 'DELETE',
+        headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`},
+        body: JSON.stringify({created_at: entry.created_at})
+      });
+      allEntries.splice(entryToDelete, 1);
+      updateStats();
+      renderEntries();
+    } catch(e) {
+      alert('Could not delete entry.');
+    }
+  }
+
+  function exportPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    let y = 20;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.setTextColor(42, 157, 143);
+    doc.text(`${name || 'My'} Grace Journal`, 20, y);
+    y += 8;
+    doc.setFontSize(9);
+    doc.setTextColor(107, 143, 160);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Exported on ${new Date().toLocaleDateString()}`, 20, y);
+    y += 12;
+
+    const filtered = currentFilter === 'all' ? allEntries : allEntries.filter(e => e.emotion === currentFilter);
+
+    filtered.forEach((entry, i) => {
+      if (y > 260) { doc.addPage(); y = 20; }
+      doc.setFontSize(9);
+      doc.setTextColor(107, 143, 160);
+      doc.text(`${entry.created_at}  |  ${entry.emotion.toUpperCase()}`, 20, y);
+      y += 6;
+      doc.setFontSize(10);
+      doc.setTextColor(26, 58, 74);
+      doc.setFont('helvetica', 'italic');
+      const textLines = doc.splitTextToSize(entry.text, 170);
+      doc.text(textLines, 20, y);
+      y += textLines.length * 5 + 3;
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(107, 143, 160);
+      const responseLines = doc.splitTextToSize(entry.grace_response, 170);
+      doc.text(responseLines, 20, y);
+      y += responseLines.length * 5 + 3;
+      doc.setTextColor(233, 168, 46);
+      doc.setFont('helvetica', 'italic');
+      const verseText = `✝ ${entry.verse.verse} — "${entry.verse.text}"`;
+      const verseLines = doc.splitTextToSize(verseText, 170);
+      doc.text(verseLines, 20, y);
+      y += verseLines.length * 5 + 8;
+      if (i < filtered.length - 1) {
+        doc.setDrawColor(200, 230, 240);
+        doc.line(20, y - 3, 190, y - 3);
+      }
+    });
+
+    doc.save(`grace_journal_${new Date().toISOString().slice(0,10)}.pdf`);
+  }
+
+  loadEntries();
+</script>
+</body>
+</html>

@@ -20,7 +20,7 @@ class UserSignup(BaseModel):
     name: str
     email: str
     password: str
-
+    grace_title: str = "my child"
 class UserLogin(BaseModel):
     email: str
     password: str
@@ -58,14 +58,15 @@ async def signup(user: UserSignup):
     
     hashed = hash_password(user.password)
     users_collection.insert_one({
-        "name": user.name,
-        "email": user.email,
-        "password": hashed,
-        "created_at": datetime.utcnow()
-    })
+    "name": user.name,
+    "email": user.email,
+    "password": hashed,
+    "grace_title": user.grace_title if hasattr(user, 'grace_title') else "my child",
+    "created_at": datetime.utcnow()
+})
     
     token = create_token({"sub": user.email})
-    return {"token": token, "name": user.name, "email": user.email}
+    return {"token": token, "name": user.name, "email": user.email, "grace_title": user.grace_title}
 
 @router.post("/login")
 async def login(user: UserLogin):
@@ -74,7 +75,7 @@ async def login(user: UserLogin):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     
     token = create_token({"sub": user.email})
-    return {"token": token, "name": db_user["name"], "email": user.email}
+    return {"token": token, "name": db_user["name"], "email": user.email, "grace_title": db_user.get("grace_title", "my child")}
 
 @router.get("/me")
 async def get_me(current_user = Depends(get_current_user)):

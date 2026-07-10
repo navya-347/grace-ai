@@ -98,10 +98,11 @@
     <h1>Grace</h1>
     <p class="tagline">Your Faith-Based Companion</p>
     <div class="user-bar">
-      <span class="user-greeting" id="user-greeting"></span>
-      <button class="logout-btn" id="logout-btn" onclick="logout()">Sign Out</button>
-    </div>
-  </div>
+  <span class="user-greeting" id="user-greeting"></span>
+  <button onclick="window.location.href='journal.html'" style="background:transparent;border:1px solid var(--teal-border);color:var(--teal);font-family:var(--sans);font-size:0.7rem;font-weight:600;padding:0.25rem 0.75rem;border-radius:20px;cursor:pointer;">📔 Journal</button>
+  <button class="logout-btn" id="logout-btn" onclick="logout()">Sign Out</button>
+</div>
+</div>
 
   <div class="mood-bar">
     <div class="mood-dot" id="mood-dot"></div>
@@ -154,7 +155,8 @@
       </svg>
     </button>
   </div>
-  <p class="hold-hint">Hold 🎤 to speak · Release to send</p>
+  <p class="hold-hint">Hold 🎤 to speak · Release to send</p> 
+  
 </div>
 
 <script>
