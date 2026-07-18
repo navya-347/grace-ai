@@ -1,7 +1,7 @@
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from emotions import detect_emotion, generate_response
 from bible import get_verse, is_crisis
@@ -12,20 +12,7 @@ import os, subprocess, sys, threading, time, webbrowser
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-app.include_router(auth_router, prefix="/auth") 
-app.mount("/static", StaticFiles(directory="."), name="static")
-
-@app.get("/")
-async def serve_login():
-    return FileResponse("login.html")
-
-@app.get("/index")
-async def serve_index():
-    return FileResponse("index.html")
-
-@app.get("/journal")
-async def serve_journal():
-    return FileResponse("journal.html")
+app.include_router(auth_router, prefix="/auth")
 
 class MessageRequest(BaseModel):
     message: str
@@ -44,6 +31,18 @@ def get_grace_title(email: str) -> str:
         return "my child"
     user = users_collection.find_one({"email": email})
     return user.get("grace_title", "my child") if user else "my child"
+
+@app.get("/")
+async def serve_login():
+    return FileResponse("login.html")
+
+@app.get("/index")
+async def serve_index():
+    return FileResponse("index.html")
+
+@app.get("/journal")
+async def serve_journal():
+    return FileResponse("journal.html")
 
 @app.post("/chat")
 async def chat(req: MessageRequest, token: str = Header(None, alias="Authorization")):
@@ -131,6 +130,10 @@ async def delete_journal(req: DeleteRequest, token: str = Header(None, alias="Au
 
     journals_collection.delete_one({"email": email, "created_at": {"$regex": req.created_at[:10]}})
     return {"deleted": True}
+
+@app.get("/{full_path:path}")
+async def catch_all(full_path: str):
+    return FileResponse("login.html")
 
 if __name__ == "__main__":
     import uvicorn
