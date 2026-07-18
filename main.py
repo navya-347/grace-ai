@@ -1,3 +1,5 @@
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -10,7 +12,20 @@ import os, subprocess, sys, threading, time, webbrowser
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-app.include_router(auth_router, prefix="/auth")
+app.include_router(auth_router, prefix="/auth") 
+app.mount("/static", StaticFiles(directory="."), name="static")
+
+@app.get("/")
+async def serve_login():
+    return FileResponse("login.html")
+
+@app.get("/index")
+async def serve_index():
+    return FileResponse("index.html")
+
+@app.get("/journal")
+async def serve_journal():
+    return FileResponse("journal.html")
 
 class MessageRequest(BaseModel):
     message: str
@@ -119,15 +134,4 @@ async def delete_journal(req: DeleteRequest, token: str = Header(None, alias="Au
 
 if __name__ == "__main__":
     import uvicorn
-
-    def run_http_server():
-        subprocess.Popen([sys.executable, "-m", "http.server", "3001"],
-                        cwd=os.path.dirname(os.path.abspath(__file__)))
-
-    def open_browser():
-        time.sleep(2)
-        webbrowser.open("http://localhost:3001/login.html")
-
-    threading.Thread(target=run_http_server).start()
-    threading.Thread(target=open_browser).start()
-    uvicorn.run(app, host="127.0.0.1", port=8001)
+    uvicorn.run(app, host="0.0.0.0", port=8001)

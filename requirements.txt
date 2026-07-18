@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+groq
+python-dotenv
+pymongo
+bcrypt==4.0.1
+passlib==1.7.4
+python-jose
+aiofiles
+jinja2

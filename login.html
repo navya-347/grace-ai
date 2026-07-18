@@ -97,11 +97,11 @@
 </div>
 
 <script>
-  const API = 'http://127.0.0.1:8001';
-
-  if (localStorage.getItem('grace_token') || localStorage.getItem('grace_guest')) {
-    window.location.replace('index.html');
-  }
+  const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+  ? 'http://127.0.0.1:8001' 
+  : '';
+    if (localStorage.getItem('grace_token') || localStorage.getItem('grace_guest')) {
+    window.location.replace('/index'); }
 
   function switchTab(tab) {
     document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';

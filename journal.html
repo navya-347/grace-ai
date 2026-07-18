@@ -107,7 +107,7 @@
 
   <div class="header">
     <div class="header-left">
-      <a class="back-btn" href="index.html">← Back to Grace</a>
+      <a class="back-btn" href="/index">← Back to Grace</a>
       <div>
         <div class="page-title">My Journal</div>
         <div class="page-subtitle">Your private space with Grace</div>
@@ -181,11 +181,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-  const API = 'http://127.0.0.1:8001';
-  const token = localStorage.getItem('grace_token');
+ const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+  ? 'http://127.0.0.1:8001' 
+  : '';
+    const token = localStorage.getItem('grace_token');
   const name = localStorage.getItem('grace_name');
 
-  if (!token) window.location.replace('login.html');
+  if (!token) window.location.replace('/');
 
   document.getElementById('user-info').textContent = name ? `${name}'s Journal` : 'My Journal';
 
